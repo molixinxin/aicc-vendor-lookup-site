@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AICC / CX AI 厂商能力命名检索</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #18202b;
+      --muted: #647084;
+      --line: #dce2ea;
+      --blue: #1457d9;
+      --blue-soft: #e9f0ff;
+      --green: #0f7b68;
+      --orange: #c85e19;
+      --shadow: 0 10px 28px rgba(24, 32, 43, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      letter-spacing: 0;
+    }
+    header {
+      background: #101820;
+      color: white;
+      padding: 28px 32px 22px;
+      border-bottom: 4px solid var(--blue);
+    }
+    .header-inner, main {
+      width: min(1440px, calc(100vw - 40px));
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.18;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    main { padding: 22px 0 40px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.1fr) minmax(180px, 0.55fr) minmax(190px, 0.55fr);
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: var(--ink);
+      font: 14px/1.4 "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+      padding: 0 12px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(20, 87, 217, 0.14);
+    }
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 8px;
+      padding: 4px;
+      margin: 0 0 16px;
+    }
+    .tab {
+      border: 0;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font: 700 14px/1 "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--blue);
+      color: white;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 0 0 16px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .stat b { display: block; font-size: 24px; line-height: 1.1; margin-bottom: 4px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f9fbff);
+    }
+    .module {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .definition {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .vendor-block {
+      padding: 14px 16px;
+      border-bottom: 1px solid #edf1f6;
+    }
+    .vendor-block:last-child { border-bottom: 0; }
+    .vendor-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .count {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: 30px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid #cdd8ea;
+      background: var(--blue-soft);
+      color: #15315f;
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .note {
+      margin: 0;
+      padding: 13px 16px 15px;
+      background: #fff8ed;
+      border-top: 1px solid #f1dfc5;
+      color: #68410f;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .source-section {
+      margin-top: 22px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .section-title {
+      margin: 0;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: 16px;
+      background: #f9fbff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #edf1f6;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: #ffffff;
+    }
+    a { color: var(--blue); text-decoration: none; overflow-wrap: anywhere; }
+    a:hover { text-decoration: underline; }
+    mark {
+      background: #fff09a;
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .empty {
+      background: white;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+    @media (max-width: 880px) {
+      header { padding: 24px 20px 18px; }
+      .header-inner, main { width: min(100vw - 24px, 1440px); }
+      .toolbar, .stats { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>AICC / CX AI 厂商能力命名检索</h1>
+      <p class="subtitle">从“能力模块”和“供应商”两个维度快速查看 Genesys、Salesforce、NICE、Google、AWS Amazon Connect 的产品与能力命名口径。</p>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar" aria-label="筛选工具">
+      <div>
+        <label for="searchInput">关键词搜索</label>
+        <input id="searchInput" type="search" placeholder="输入 Copilot、Agent、摘要、路由、Contact Lens 等" autocomplete="off" />
+      </div>
+      <div>
+        <label for="moduleSelect">能力模块</label>
+        <select id="moduleSelect"></select>
+      </div>
+      <div>
+        <label for="vendorSelect">供应商</label>
+        <select id="vendorSelect"></select>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="查看方式">
+      <button class="tab active" type="button" data-view="module">按能力模块</button>
+      <button class="tab" type="button" data-view="vendor">按供应商</button>
+    </div>
+
+    <section class="stats" aria-label="统计信息">
+      <div class="stat"><b id="moduleCount">0</b><span>能力模块</span></div>
+      <div class="stat"><b id="vendorCount">0</b><span>供应商</span></div>
+      <div class="stat"><b id="nameCount">0</b><span>命名条目</span></div>
+    </section>
+
+    <section id="results" class="grid" aria-live="polite"></section>
+
+    <section class="source-section">
+      <h2 class="section-title">官方来源</h2>
+      <table>
+        <thead><tr><th>厂商</th><th>官方来源</th><th>用途</th><th>URL</th></tr></thead>
+        <tbody id="sourceBody"></tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    const DATA = {"vendors":["Genesys","Salesforce","NICE","Google","AWS Amazon Connect"],"records":[{"module":"平台 / AI底座品牌","definition":"厂商对AI能力的总品牌与平台级包装","vendors":{"Genesys":["Genesys Cloud CX","Genesys Cloud AI","Experience Orchestration"],"Salesforce":["Agentforce","Service Cloud","Data 360 / Data Cloud","Einstein Trust Layer"],"NICE":["CXone Mpower","CXone AI","Enlighten AI","AI-first CX Platform"],"Google":["Gemini Enterprise for CX","Customer Engagement Suite with Google AI","CCAI Platform"],"AWS Amazon Connect":["Amazon Connect Customer","Amazon Q in Connect","Connect AI Agents","Amazon Bedrock"]},"note":"平台型厂商强调CX闭环；Salesforce强调CRM数据；Google强调AI引擎；AWS强调可构建云联络中心。"},{"module":"AI Agent / 自助服务","definition":"面向客户的自助问答、任务处理、语音/数字机器人","vendors":{"Genesys":["Genesys Cloud Virtual Agent","Genesys Cloud Bot Flows","Digital Bot","Voice Bot"],"Salesforce":["Agentforce Service Agent","Einstein Bots","Agentforce for Service"],"NICE":["CXone Mpower Autopilot","AI Agents","Enlighten Autopilot","Virtual Agent Hub","SmartAssist powered by Amelia"],"Google":["CX Agent Studio","Dialogflow CX","Conversational Agents","Gemini-powered agents"],"AWS Amazon Connect":["Connect AI Agents","Amazon Q in Connect self-service","Amazon Lex","Amazon Connect Flows"]},"note":"NICE和AWS都强调从回答问题走向任务履约；Google强调Agent构建与多语言；Salesforce强调基于CRM数据执行。"},{"module":"坐席辅助 / Copilot","definition":"面向人工坐席的实时建议、知识推荐、摘要、下一步动作","vendors":{"Genesys":["Genesys Cloud Agent Copilot","Genesys Cloud Copilot"],"Salesforce":["Agentforce Assistant","Einstein for Service","Service Replies","Conversation Summaries"],"NICE":["CXone Mpower Copilot","Enlighten Copilot for Agents","Real-time Interaction Guidance"],"Google":["Agent Assist","Generative Knowledge Assist","Summarization","Smart Reply"],"AWS Amazon Connect":["Amazon Q in Connect","Real-time recommendations","Step-by-step Guides"]},"note":"五家都有Copilot，差异在于依托的数据控制点：Genesys/NICE依托交互平台，Salesforce依托CRM，Google/AWS依托云AI服务。"},{"module":"知识库 / 可信数据","definition":"AI回答和建议的知识来源、客户数据和上下文管理","vendors":{"Genesys":["Genesys Knowledge","Genesys Cloud AI Experience","External Knowledge Connectors"],"Salesforce":["Data 360 / Data Cloud","Service Knowledge","Einstein Trust Layer","Agentforce Data Library"],"NICE":["CXone Expert","Enlighten AI","Knowledge Management","Customer Engagement Data"],"Google":["Vertex AI Search","Gemini grounding","Cloud Storage/BigQuery","Knowledge Assist data stores"],"AWS Amazon Connect":["Amazon Connect Wisdom / Amazon Q knowledge","Customer Profiles","S3 / Bedrock Knowledge Bases"]},"note":"Salesforce把可信客户数据作为核心控制点；Google/AWS更强调企业数据接入和模型治理；NICE强调CX交互数据训练。"},{"module":"路由 / 体验编排","definition":"从识别意图到分配队列、匹配坐席、触发流程的执行编排","vendors":{"Genesys":["Predictive Routing","Genesys Cloud Routing","Journey Management","Architect / Flow Builder"],"Salesforce":["Service Cloud Omni-Channel Routing","Agentforce Actions","Flow","Case Routing"],"NICE":["CXone ACD","Interaction Routing","Enlighten XO","Journey Orchestration"],"Google":["CCAI Platform routing","Dialogflow CX flows","CCAI integrations"],"AWS Amazon Connect":["Amazon Connect Routing Profiles","Queues","Contact Flows","Connect Outbound Campaigns","Step-by-step Guides"]},"note":"Genesys最擅长把路由与体验编排绑定；Salesforce把路由落到Case和流程；AWS侧重可配置工作流。"},{"module":"语音AI / IVR / Voice Agent","definition":"语音渠道中的意图识别、自然语言自助、语音机器人和智能IVR","vendors":{"Genesys":["Genesys Cloud Voice Bot","Genesys Dialog Engine Bot Flows","IVR with Architect"],"Salesforce":["Einstein Bots for voice partners","Service Cloud Voice","Agentforce voice service场景"],"NICE":["CXone IVR","AI-powered IVR","Enterprise-grade voice bots","Virtual Agent Hub voice"],"Google":["Dialogflow CX voice","Gemini Enterprise for CX human-like voice agents","Speech-to-Text / Text-to-Speech"],"AWS Amazon Connect":["Amazon Lex","Connect AI Agents over voice","Amazon Connect IVR","Amazon Polly / Transcribe"]},"note":"Google在语音识别和多语言自然语音上更强；AWS通过Lex/Transcribe/Polly组合；NICE强调IVR与CXone运营闭环。"},{"module":"交互分析 / 洞察","definition":"对语音、文本、情绪、主题、意图、客户旅程进行分析","vendors":{"Genesys":["Genesys Speech and Text Analytics","Predictive Engagement","Journey Analytics"],"Salesforce":["Service Intelligence","Einstein Conversation Insights","Data 360 analytics"],"NICE":["Interaction Analytics","Enlighten AI","Customer Sentiment","Journey Analytics"],"Google":["Conversational Insights","CCAI Insights","BigQuery / Looker","Quality AI"],"AWS Amazon Connect":["Contact Lens conversational analytics","Sentiment analysis","Contact categories","Emerging themes"]},"note":"NICE和AWS在交互分析产品命名最清晰；Google依托CCAI Insights和数据平台；Salesforce把洞察回到CRM。"},{"module":"质检 / 合规 / 风险识别","definition":"自动质检、合规评估、敏感信息处理、风险检测和审计","vendors":{"Genesys":["Genesys Quality Management","Speech and Text Analytics","Policy-based evaluation"],"Salesforce":["Service Cloud Voice QA","Einstein Conversation Mining","Compliance within Trust Layer"],"NICE":["CXone Quality Management","Enlighten AutoSummary","Enlighten AI for CSAT / Compliance","Interaction Analytics"],"Google":["Quality AI","Data Loss Prevention","Agent Assist audit / logging","Cloud IAM"],"AWS Amazon Connect":["Contact Lens Quality Management","Automated evaluations","Sensitive data redaction","Bedrock guardrails"]},"note":"NICE把质检与WEM绑定最强；AWS把AI摘要、质检和隐私脱敏放入Contact Lens；Salesforce强调可信平台。"},{"module":"WFM / WEM / 绩效管理","definition":"预测排班、日内管理、绩效、辅导、坐席参与度与运营管理","vendors":{"Genesys":["Genesys Workforce Engagement Management","Workforce Management","Performance Management","Gamification"],"Salesforce":["Service Cloud Workforce Engagement","Slack / Tableau / Service Intelligence for operations"],"NICE":["CXone Workforce Management","NICE IEX WFM","CXone WEM","Performance Management","Coaching","Feedback Management"],"Google":["Workforce Optimization via partner/contact center integrations","Looker dashboards"],"AWS Amazon Connect":["Forecasting and performance dashboards in Amazon Connect","Contact Lens evaluations"]},"note":"NICE差异化最明显，传统WFM/WEM能力与AI结合；Genesys也有完整WEM；Google更多作为AI/数据能力补充。"},{"module":"自动摘要 / ACW优化","definition":"自动生成通话摘要、话后记录、处置代码和CRM写回","vendors":{"Genesys":["Agent Copilot summaries","ACW / wrap-up assistance","Wrap-up code prediction"],"Salesforce":["Conversation Summaries","Service Replies","Agentforce Actions","Case summaries"],"NICE":["Enlighten Copilot summaries","AutoSummary","Enlighten Actions"],"Google":["Agent Assist summarization","Gemini summarization","Generative Knowledge Assist"],"AWS Amazon Connect":["Contact Lens generative AI post-contact summaries","Amazon Q in Connect summaries"]},"note":"自动摘要是五家共同高频卖点，用于降低ACW、提升记录质量、增强可追踪。"},{"module":"流程 / 工单 / 任务自动化","definition":"从建议走向可执行动作，包括工单创建、状态更新、退款、查询、升级等","vendors":{"Genesys":["Genesys Architect","Work Automation","Task Routing","External Actions","API integrations"],"Salesforce":["Agentforce Actions","Flow","Service Cloud Case Management","Slack Workflow Builder"],"NICE":["CXone Mpower orchestration","Autopilot fulfillment","Integration Hub / Actions"],"Google":["Agent Development Kit","Vertex AI Agent Builder","Dialogflow CX webhooks","Application Integration"],"AWS Amazon Connect":["Connect Flows","Connect AI Agent tools","Cases","Tasks","Lambda","Step-by-step Guides"]},"note":"下一阶段竞争焦点是AI能否调用工具完成履约，AWS和Salesforce在工具调用/业务系统动作上表达更直接。"},{"module":"开放生态 / 集成接口","definition":"与CRM、CTI、数据平台、第三方机器人、外部模型和业务系统连接","vendors":{"Genesys":["Genesys AppFoundry","Genesys Cloud APIs","Salesforce integration","AudioHook Monitor","Open Messaging"],"Salesforce":["MuleSoft","AppExchange","Slack","Service Cloud integrations","Agentforce APIs"],"NICE":["CXexchange","DEVone ecosystem","Virtual Agent Hub","CRM integrations","Meta/WhatsApp integrations"],"Google":["CCAI integrations","Dialogflow integrations","Vertex AI APIs","BigQuery / Looker","partner CCaaS integrations"],"AWS Amazon Connect":["AWS Lambda","Amazon Bedrock","Amazon Lex","AppIntegrations","Amazon Connect APIs","EventBridge"]},"note":"Google和AWS更像开放AI/云服务底座；Genesys/NICE强调生态型AICC平台；Salesforce强调业务应用生态。"},{"module":"治理 / 安全 / AI可信","definition":"数据安全、模型治理、权限、审计、合规和责任式AI","vendors":{"Genesys":["Genesys Cloud security / compliance","AI governance features","data privacy controls"],"Salesforce":["Einstein Trust Layer","Data 360 governance","Agentforce guardrails","Trust Center"],"NICE":["CXone Trust","Enlighten governance","Responsible AI","Sovereign / compliance capabilities"],"Google":["Vertex AI governance","Model Armor","Cloud IAM","Responsible AI","data residency controls"],"AWS Amazon Connect":["Amazon Bedrock Guardrails","IAM","CloudTrail","Contact Lens redaction","Connect security profiles"]},"note":"Salesforce、Google、AWS在AI治理口径上更系统；NICE和Genesys更多与平台安全、交互数据治理绑定。"}],"sources":[{"vendor":"Genesys","title":"AI Copilot Agents for Customer Service","usage":"Agent Copilot / Copilot","url":"https://www.genesys.com/capabilities/copilots"},{"vendor":"Genesys","title":"Genesys Cloud and AI overview","usage":"AI能力总览 / Predictive Engagement / Predictive Routing","url":"https://help.mypurecloud.com/genesys-cloud-ai-experience/"},{"vendor":"Salesforce","title":"Agentforce: The AI Agent Platform","usage":"Agentforce 平台定位","url":"https://www.salesforce.com/agentforce/"},{"vendor":"Salesforce","title":"Service Cloud: AI-powered Customer Service Agent Console","usage":"Service Cloud / AI agents / real-time insights","url":"https://www.salesforce.com/service/cloud/"},{"vendor":"NICE","title":"NiCE CXone","usage":"CXone / AI-first CX平台","url":"https://www.nice.com/products/cxone"},{"vendor":"NICE","title":"Enlighten Autopilot Interactive Product Tour","usage":"Autopilot / AI Agent 自助自动化","url":"https://www.nice.com/interactive-product-tours/enlighten-autopilot"},{"vendor":"NICE","title":"Copilot for Agents in NiCE CXone Agent Workspace","usage":"Copilot / 坐席辅助","url":"https://help.nicecxone.com/content/agent/cxoneagent/enlightencopilotforagentscxa.htm"},{"vendor":"NICE","title":"NiCE CXone AI","usage":"Enlighten / CXone AI 框架","url":"https://help.nicecxone.com/content/globalfeatures/enlighten/enlightenai.htm"},{"vendor":"Google","title":"Customer Experience Agent Studio","usage":"CX Agent Studio / Gemini-powered agents","url":"https://cloud.google.com/gemini-enterprise-cx/cx-agent-studio"},{"vendor":"Google","title":"CCAI Platform documentation","usage":"CCAI Platform / Dialogflow CX / Agent Assist / Conversational Insights","url":"https://docs.cloud.google.com/contact-center/ccai-platform/docs"},{"vendor":"Google","title":"Dialogflow CX documentation","usage":"Dialogflow CX / 虚拟代理","url":"https://docs.cloud.google.com/dialogflow/cx/docs"},{"vendor":"AWS","title":"What is Connect Customer?","usage":"Amazon Connect Customer平台定位","url":"https://docs.aws.amazon.com/connect/latest/adminguide/what-is-amazon-connect.html"},{"vendor":"AWS","title":"Connect Customer Contact Lens","usage":"Contact Lens / 交互分析 / 质检","url":"https://docs.aws.amazon.com/connect/latest/adminguide/contact-lens.html"},{"vendor":"AWS","title":"Amazon Connect release notes","usage":"Connect AI Agents / MCP tools / Conversational bot dashboards","url":"https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-release-notes.html"}]};
+    const state = { view: "module", query: "", module: "全部", vendor: "全部" };
+    const els = {
+      search: document.getElementById("searchInput"),
+      module: document.getElementById("moduleSelect"),
+      vendor: document.getElementById("vendorSelect"),
+      results: document.getElementById("results"),
+      sourceBody: document.getElementById("sourceBody"),
+      moduleCount: document.getElementById("moduleCount"),
+      vendorCount: document.getElementById("vendorCount"),
+      nameCount: document.getElementById("nameCount"),
+    };
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function highlight(value) {
+      const safe = escapeHtml(value);
+      const q = state.query.trim();
+      if (!q) return safe;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return safe.replace(new RegExp(escaped, "gi"), match => `<mark>${match}</mark>`);
+    }
+
+    function flattenRecord(record) {
+      return [
+        record.module,
+        record.definition,
+        record.note,
+        ...Object.values(record.vendors).flat()
+      ].join(" ").toLowerCase();
+    }
+
+    function recordMatches(record) {
+      const query = state.query.trim().toLowerCase();
+      if (state.module !== "全部" && record.module !== state.module) return false;
+      if (state.vendor !== "全部" && !record.vendors[state.vendor]) return false;
+      if (!query) return true;
+      return flattenRecord(record).includes(query);
+    }
+
+    function filteredRecords() {
+      return DATA.records.filter(recordMatches);
+    }
+
+    function vendorList() {
+      return state.vendor === "全部" ? DATA.vendors : [state.vendor];
+    }
+
+    function chips(items) {
+      if (!items.length) return `<span class="chip">暂无命名</span>`;
+      return items.map(item => `<span class="chip">${highlight(item)}</span>`).join("");
+    }
+
+    function renderModuleView(records) {
+      return records.map(record => `
+        <article class="card">
+          <div class="card-head">
+            <h2 class="module">${highlight(record.module)}</h2>
+            <p class="definition">${highlight(record.definition)}</p>
+          </div>
+          ${vendorList().map(vendor => `
+            <div class="vendor-block">
+              <div class="vendor-title"><span>${escapeHtml(vendor)}</span><span class="count">${record.vendors[vendor].length} 项</span></div>
+              <div class="chips">${chips(record.vendors[vendor] || [])}</div>
+            </div>
+          `).join("")}
+          ${record.note ? `<p class="note">${highlight(record.note)}</p>` : ""}
+        </article>
+      `).join("");
+    }
+
+    function renderVendorView(records) {
+      const vendors = vendorList();
+      return vendors.map(vendor => `
+        <article class="card">
+          <div class="card-head">
+            <h2 class="module">${escapeHtml(vendor)}</h2>
+            <p class="definition">当前筛选下的能力命名清单</p>
+          </div>
+          ${records.map(record => `
+            <div class="vendor-block">
+              <div class="vendor-title"><span>${highlight(record.module)}</span><span class="count">${(record.vendors[vendor] || []).length} 项</span></div>
+              <div class="chips">${chips(record.vendors[vendor] || [])}</div>
+            </div>
+          `).join("")}
+        </article>
+      `).join("");
+    }
+
+    function renderStats(records) {
+      const totalNames = records.reduce((sum, record) => {
+        return sum + vendorList().reduce((vendorSum, vendor) => vendorSum + (record.vendors[vendor] || []).length, 0);
+      }, 0);
+      els.moduleCount.textContent = records.length;
+      els.vendorCount.textContent = vendorList().length;
+      els.nameCount.textContent = totalNames;
+    }
+
+    function renderSources() {
+      const query = state.query.trim().toLowerCase();
+      els.sourceBody.innerHTML = DATA.sources
+        .filter(source => state.vendor === "全部" || source.vendor === state.vendor)
+        .filter(source => !query || [source.vendor, source.title, source.usage, source.url].join(" ").toLowerCase().includes(query))
+        .map(source => `
+          <tr>
+            <td>${escapeHtml(source.vendor)}</td>
+            <td>${highlight(source.title)}</td>
+            <td>${highlight(source.usage)}</td>
+            <td><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.url)}</a></td>
+          </tr>
+        `).join("") || `<tr><td colspan="4">当前筛选条件下暂无来源。</td></tr>`;
+    }
+
+    function render() {
+      const records = filteredRecords();
+      renderStats(records);
+      els.results.innerHTML = records.length
+        ? (state.view === "module" ? renderModuleView(records) : renderVendorView(records))
+        : `<div class="empty">没有匹配结果，请调整关键词、能力模块或供应商筛选。</div>`;
+      renderSources();
+    }
+
+    function initControls() {
+      els.module.innerHTML = [`<option>全部</option>`, ...DATA.records.map(r => `<option>${escapeHtml(r.module)}</option>`)].join("");
+      els.vendor.innerHTML = [`<option>全部</option>`, ...DATA.vendors.map(v => `<option>${escapeHtml(v)}</option>`)].join("");
+      els.search.addEventListener("input", event => { state.query = event.target.value; render(); });
+      els.module.addEventListener("change", event => { state.module = event.target.value; render(); });
+      els.vendor.addEventListener("change", event => { state.vendor = event.target.value; render(); });
+      document.querySelectorAll(".tab").forEach(button => {
+        button.addEventListener("click", () => {
+          state.view = button.dataset.view;
+          document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab === button));
+          render();
+        });
+      });
+    }
+
+    initControls();
+    render();
+  </script>
+</body>
+</html>
